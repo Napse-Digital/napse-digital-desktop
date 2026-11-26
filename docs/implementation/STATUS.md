@@ -27,9 +27,9 @@
 ## Toolchain e validação
 
 - Gerenciador oficial: pnpm 12.24.0 (packageManager), Node.js 22.13+ (Node 24 recomendado).
-- pnpm-lock.yaml ainda não está versionado. A CI bootstrap cria o arquivo com pnpm install --no-frozen-lockfile e o publica como artifact temporário. Incorporar esse lockfile ao Git é gate antes de tornar as instalações frozen/reprodutíveis.
-- A tentativa de instalar localmente não conseguiu consultar o registry a partir deste ambiente; typecheck/build não foram validados localmente.
-- Depois de incorporar o lockfile, validar com pnpm install --frozen-lockfile, pnpm run typecheck, pnpm run test e pnpm run build.
+- Workspace autoriza somente o script de build de electron-winstaller, necessário para o instalador Windows.
+- O primeiro CI gerará pnpm-lock.yaml; após typecheck, testes e build bem-sucedidos, um passo restrito ao push em main comita o lockfile uma única vez. A CI seguinte já usa frozen-lockfile.
+- A instalação de dependências passou em CI. O typecheck identificou a opção baseUrl depreciada no TypeScript 6; ela foi removida nesta revisão. Os novos resultados de typecheck, testes e build ainda aguardam a execução posterior.
 - safeStorage depende de suporte do sistema operacional/secret service. Se indisponível, operações de credenciais devem ser bloqueadas.
 - Health checks atuais são conectividade simples; não comprovam inferência, tools ou streaming.
 - Páginas sem integração exibem estados de módulo documentado, não dados simulados.

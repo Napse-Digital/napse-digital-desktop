@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   quality:
@@ -23,14 +23,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install dependencies and create lockfile during bootstrap
-        run: pnpm install --no-frozen-lockfile
+      - name: Install dependencies
+        shell: bash
+        run: |
+          if [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile
+          else
+            pnpm install --no-frozen-lockfile
+          fi
       - name: Typecheck
         run: pnpm run typecheck
       - name: Unit tests
         run: pnpm run test
       - name: Build Electron bundles
         run: pnpm run build
+      - name: Commit the generated lockfile once on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if git ls-files --error-unmatch pnpm-lock.yaml >/dev/null 2>&1; then
+            echo "pnpm-lock.yaml is already tracked."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pnpm-lock.yaml
+          git commit -m "chore: add pnpm lockfile"
+          git push
       - name: Upload generated pnpm lockfile (bootstrap artifact)
         if: always() && hashFiles('pnpm-lock.yaml') != ''
         uses: actions/upload-artifact@v4

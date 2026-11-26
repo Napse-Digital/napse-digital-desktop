@@ -41,7 +41,7 @@ Validação e empacotamento:
     pnpm run build
     pnpm run dist:win
 
-O primeiro pnpm install gera pnpm-lock.yaml; versione esse arquivo. Depois do bootstrap, CI e releases devem usar instalações com frozen-lockfile.
+O primeiro pnpm install gera pnpm-lock.yaml; versione esse arquivo. A CI também faz bootstrap automático no branch main: após passar typecheck, testes e build, ela cria um commit único para adicionar o lockfile. A execução seguinte usa frozen-lockfile.
 
 ## Git Todo
 
@@ -53,9 +53,9 @@ O primeiro pnpm install gera pnpm-lock.yaml; versione esse arquivo. Depois do bo
 
 ## CI e releases
 
-A CI usa pnpm 12.24.0 e Node 24. Durante o bootstrap, gera pnpm-lock.yaml e o publica como artifact temporário. Após incorporar o lockfile ao Git, endureça as workflows para frozen-lockfile e habilite cache pnpm.
+A CI usa pnpm 12.24.0 e Node 24. O lockfile é criado na primeira instalação e versionado uma única vez por uma etapa de bootstrap no branch main. As execuções seguintes instalam com pnpm install --frozen-lockfile.
 
-A workflow de release pode gerar instaladores Windows (NSIS/portable), macOS (DMG/ZIP) e Linux (AppImage/DEB) a partir de uma tag v*. Instaladores só são considerados entregues após uma execução real de release concluída com sucesso.
+A workflow de release gera instaladores Windows (NSIS/portable), macOS (DMG/ZIP) e Linux (AppImage/DEB) a partir de uma tag v*. Instaladores só são considerados entregues após uma execução real de release concluída com sucesso.
 
 ## Repositório
 

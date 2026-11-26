@@ -16,7 +16,7 @@ Não adicione package-lock.json, yarn.lock ou use npm para instalar dependência
 
 ## Lockfile e CI
 
-A primeira CI usa pnpm install --no-frozen-lockfile apenas para bootstrap e publica um artifact temporário com o lockfile gerado. Incorpore pnpm-lock.yaml ao repositório após essa execução. Em seguida, altere CI e release para pnpm install --frozen-lockfile e habilite o cache pnpm no setup-node.
+Se pnpm-lock.yaml não existir, a CI executa o bootstrap com pnpm install --no-frozen-lockfile. Após typecheck, testes e build passarem no push de main, o workflow comita o lockfile automaticamente uma única vez. Todas as execuções seguintes usam pnpm install --frozen-lockfile. O commit automático fica limitado ao lockfile gerado e não faz outras alterações.
 
 ## Releases
 
