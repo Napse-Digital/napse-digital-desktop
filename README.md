@@ -31,7 +31,7 @@ Ative pnpm via Corepack e instale:
 
     corepack enable pnpm
     pnpm --version
-    pnpm install
+    pnpm install --frozen-lockfile
     pnpm run dev
 
 Validação e empacotamento:
@@ -41,7 +41,7 @@ Validação e empacotamento:
     pnpm run build
     pnpm run dist:win
 
-O primeiro pnpm install gera pnpm-lock.yaml; versione esse arquivo. A CI também faz bootstrap automático no branch main: após passar typecheck, testes e build, ela cria um commit único para adicionar o lockfile. A execução seguinte usa frozen-lockfile.
+O pnpm-lock.yaml está versionado no Git. CI e release usam pnpm install --frozen-lockfile.
 
 ## Git Todo
 
