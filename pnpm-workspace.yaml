@@ -1,7 +1,7 @@
-packages: []
+packages:
+  - .
 
-# pnpm 12 blocks dependency lifecycle scripts by default. Allow only the
-# reviewed build hooks required to initialize the desktop runtime/toolchain.
+# pnpm 12 blocks dependency lifecycle scripts by default. Only allow the
+# reviewed hook required by electron-builder's Windows installer toolchain.
 allowBuilds:
-  electron: true
-  esbuild: true
+  electron-winstaller: true
