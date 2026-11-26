@@ -79,7 +79,7 @@ export async function updateTaskStatus(input: { id: string; status: TaskStatus }
   const tempPath = `${path}.${randomUUID()}.tmp`
   await writeFile(tempPath, body, { encoding: 'utf8', flag: 'wx' })
   await rename(tempPath, path)
-  const parsed = parseTask(filename, body)
-  if (!parsed) throw new Error('Falha ao atualizar a tarefa.')
-  return parsed
+  const updatedTask = parseTask(filename, body)
+  if (!updatedTask) throw new Error('Falha ao atualizar a tarefa.')
+  return updatedTask
 }
