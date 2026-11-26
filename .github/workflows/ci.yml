@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: 24
       - name: Install dependencies and create lockfile during bootstrap
-        run: pnpm install --no-frozen-lockfile --no-audit
+        run: pnpm install --no-frozen-lockfile
       - name: Typecheck
         run: pnpm run typecheck
       - name: Unit tests
