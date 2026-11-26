@@ -1,20 +1,20 @@
 # Implementation Status — 0.1 scaffold
 
-> Status reflete somente o código deste repositório local em 26/11/2026. Um requisito documentado não é uma funcionalidade entregue.
+> Status reflete somente o código deste repositório em 26/11/2026. Um requisito documentado não é uma funcionalidade entregue.
 
 | Módulo | Estado | Evidência no scaffold |
 |---|---|---|
-| G0 Reality Baseline / NAF audit | Não executado nesta entrega | Inventário técnico de repos, branches, deploys, segredos/integrações e assets históricos ainda é gate antes de reutilizar NAF/runtime existente. |
-| Electron shell | Parcial implementado | `src/main/index.ts`, `src/preload/index.ts`, `electron.vite.config.ts` |
+| G0 Reality Baseline / NAF audit | Não executado | Inventário técnico de repos, branches, deploys, integrações e ativos históricos é gate antes de reutilizar NAF/runtime existente. |
+| Electron shell | Parcial implementado | Main, Preload e electron-vite |
 | Navegação | Parcial implementado | Sidebar e páginas com estados documentados |
 | Workspace Git | Implementado básico | Selecionar repo e persistir workspace local |
-| Inicialização `.napse/` | Implementado básico | `src/main/services/workspace.ts` |
-| Todo Markdown/YAML | Implementado básico | create/list/update-status em `src/main/services/tasks.ts` |
-| Git status | Implementado básico | `src/main/services/git.ts` |
-| Teste de provider | Implementado básico | `src/main/services/providers.ts` |
-| Vault de secrets | Implementado básico | `src/main/services/vault.ts` usando safeStorage |
-| Configuração provider | Implementado básico | providers padrão e save local; sem chat/model routing |
-| GitHub OAuth e PR APIs | Não implementado | Documentado em SPEC / UI-24 |
+| Inicialização .napse/ | Implementado básico | Serviço de workspace |
+| Todo Markdown/YAML | Implementado básico | create/list/update-status |
+| Git status | Implementado básico | Serviço Git |
+| Teste de provider | Implementado básico | Serviço de provedores |
+| Vault de secrets | Implementado básico | safeStorage |
+| Configuração provider | Implementado básico | Providers padrão e save local; sem chat/model routing |
+| GitHub OAuth e PR APIs | Não implementado | Documentado na SPEC / UI-24 |
 | Review Center funcional | Não implementado | Tela/contrato documentados |
 | MCP client runtime | Não implementado | Dependência prevista; integração e segurança pendentes |
 | Agent runtime, CLI e PTY | Não implementado | Contratos/documentação definidos |
@@ -24,14 +24,15 @@
 | Knowledge/Context/Memória | Não implementado | Arquitetura e tela especificadas |
 | Finance/Quality/Assets | Não implementado | Telas e requisitos documentados |
 
-## Limitações conhecidas
+## Toolchain e validação
 
-- Ainda não há `package-lock.json`.
-- O scaffold não foi instalado/compilado nesta execução; o ambiente não concluiu consulta ao npm registry. Verifique `npm install`, `npm run typecheck` e `npm run build` na máquina de desenvolvimento/CI.
-- A integração GitHub exige registrar GitHub App, habilitar Device Flow e configurar Client ID e permissões mínimas. Não distribuir a private key; usar access/refresh tokens no vault local.
-- `safeStorage` depende de suporte do sistema operacional/secret service. Se indisponível, operações de credenciais devem ser bloqueadas.
-- Os health checks atuais são conectividade simples; não comprovam que todos os recursos de inferência, tools ou streaming funcionam.
-- As páginas ainda não conectadas exibem estados de módulo documentado, não dados simulados.
+- Gerenciador oficial: pnpm 12.24.0 (packageManager), Node.js 22.13+ (Node 24 recomendado).
+- pnpm-lock.yaml ainda não está versionado. A CI bootstrap cria o arquivo com pnpm install --no-frozen-lockfile e o publica como artifact temporário. Incorporar esse lockfile ao Git é gate antes de tornar as instalações frozen/reprodutíveis.
+- A tentativa de instalar localmente não conseguiu consultar o registry a partir deste ambiente; typecheck/build não foram validados localmente.
+- Depois de incorporar o lockfile, validar com pnpm install --frozen-lockfile, pnpm run typecheck, pnpm run test e pnpm run build.
+- safeStorage depende de suporte do sistema operacional/secret service. Se indisponível, operações de credenciais devem ser bloqueadas.
+- Health checks atuais são conectividade simples; não comprovam inferência, tools ou streaming.
+- Páginas sem integração exibem estados de módulo documentado, não dados simulados.
 
 ## Critério para atualizar status
 

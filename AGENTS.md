@@ -58,6 +58,6 @@ Este arquivo é o contrato operacional para modelos locais, coding agents e cont
 2. Identificar FR/BR/AC afetados.
 3. Propor plano pequeno com arquivos a mudar.
 4. Implementar uma fatia vertical; evitar refatoração não relacionada.
-5. Rodar `npm run typecheck`, testes pertinentes e build.
+5. Rodar `pnpm run typecheck`, testes pertinentes e build.
 6. Inspecionar `git diff` e relatar o que foi realmente validado.
 7. Não fazer commit/push/merge sem ordem explícita.

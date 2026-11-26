@@ -15,13 +15,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.24.0
+          run_install: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install dependencies and create lockfile during bootstrap
+        run: pnpm install --no-frozen-lockfile --no-audit
       - name: Typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
+      - name: Unit tests
+        run: pnpm run test
       - name: Build Electron bundles
-        run: npm run build
+        run: pnpm run build
+      - name: Upload generated pnpm lockfile (bootstrap artifact)
+        if: always() && hashFiles('pnpm-lock.yaml') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pnpm-lockfile-bootstrap
+          path: pnpm-lock.yaml
+          if-no-files-found: warn
+          retention-days: 7

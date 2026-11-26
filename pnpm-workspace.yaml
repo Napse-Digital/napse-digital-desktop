@@ -1,0 +1,7 @@
+packages: []
+
+# pnpm 12 blocks dependency lifecycle scripts by default. Allow only the
+# reviewed build hooks required to initialize the desktop runtime/toolchain.
+allowBuilds:
+  electron: true
+  esbuild: true

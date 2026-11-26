@@ -2,134 +2,79 @@
 
 **Duplo digital da Napse · Electron · React · TypeScript · Git-first**
 
-Napse Digital é a central desktop para representar, observar, coordenar e governar a organização Napse. Esta primeira base entrega um scaffold Electron executável e um incremento real de Git Todo. Os demais módulos são especificados e expostos na navegação, mas permanecem explicitamente identificados como não conectados até receberem seus adapters e testes.
+Napse Digital é a central desktop para representar, observar, coordenar e governar a organização Napse. A primeira base entrega o shell Electron e um incremento funcional de Git Todo; módulos ainda sem integração real permanecem identificados em docs/implementation/STATUS.md.
 
-## O que existe nesta versão
+## Entregue no scaffold
 
-- Aplicação desktop Electron com interface React compacta, inspirada no Linear.
-- Seleção de um repositório Git local.
-- Inicialização não destrutiva da estrutura `.napse/`.
-- Todo inicial com criação, leitura e mudança de status de tarefas em Markdown/YAML versionado.
-- Inspeção de branch e estado do working tree.
-- Catálogo inicial de provedores: Ollama, LM Studio, OpenAI e Anthropic.
-- Teste de conectividade dos endpoints cadastrados.
-- Credenciais enviadas ao processo principal e criptografadas com Electron `safeStorage` quando o sistema operacional oferece suporte.
-- Telas e módulos do duplo digital presentes na navegação/documentação, com dependências e estado de implementação explícitos.
+- Aplicação desktop Electron com interface React inspirada no Linear.
+- Seleção de repositório Git local e inicialização não destrutiva de .napse/.
+- Todo inicial: criar, listar e alterar status de tarefas Markdown/YAML versionadas.
+- Inspeção da branch e do estado do working tree.
+- Catálogo e teste básico para Ollama, LM Studio, OpenAI e Anthropic.
+- Credenciais protegidas por Electron safeStorage, quando disponível.
+- Especificação funcional e documentação individual de 25 telas.
 
-## O que ainda não está conectado
+## Ainda não conectado
 
-GitHub OAuth/PR API, MCP runtime, model chat/streaming, agentes/CLIs/PTY, Review Center funcional, workflows/missões, policy engine completo, approvals, knowledge graph, financeiro e asset promotion estão especificados, mas não devem ser interpretados como entregues nesta base. Consulte `docs/implementation/STATUS.md`.
+GitHub OAuth/PR API, MCP runtime, chat/streaming, agentes/CLIs/PTY, Review Center funcional, workflows/missões, policy engine, approvals, knowledge/memória, financeiro e promoção de ativos estão especificados, mas não entregues. Consulte docs/implementation/STATUS.md.
 
-## Requisitos locais
+## Requisitos
 
-- Node.js 22.12+ (para tooling do electron-vite 6).
-- npm 10+.
+- Node.js 22.13+ (Node 24 recomendado).
+- pnpm 12.24.0, fixado no campo packageManager.
 - Git instalado e disponível no PATH.
-- Windows 10/11 x64 recomendado para o primeiro uso. A configuração de build também prevê macOS e Linux.
-- Para testar provedores locais: Ollama ou LM Studio em execução e com servidor HTTP habilitado.
+- Windows 10/11 x64 recomendado; workflows também preveem macOS e Linux.
 
-Electron 45.5.0 está fixado no scaffold por ser a versão stable observada em 26/11/2026. Não atualize Electron sem revisar breaking changes e executar a matriz de testes.
+## Desenvolvimento
 
-## Executar em desenvolvimento
+Ative pnpm via Corepack e instale:
 
-```bash
-npm install
-npm run dev
-```
+    corepack enable pnpm
+    pnpm --version
+    pnpm install
+    pnpm run dev
 
-## Validar e empacotar
+Validação e empacotamento:
 
-```bash
-npm run typecheck
-npm run build
-npm run dist:win
-```
+    pnpm run typecheck
+    pnpm run test
+    pnpm run build
+    pnpm run dist:win
 
-Outros alvos:
+O primeiro pnpm install gera pnpm-lock.yaml; versione esse arquivo. Depois do bootstrap, CI e releases devem usar instalações com frozen-lockfile.
 
-```bash
-npm run dist:mac
-npm run dist:linux
-```
+## Git Todo
 
-Os binários gerados ficam em `release/`. O build/assinatura pode exigir dependências e certificados específicos do sistema operacional.
+1. Abra Napse Digital e selecione um repositório Git.
+2. Inicialize o workspace Napse quando necessário.
+3. Abra Todo e crie uma tarefa.
+4. O arquivo será escrito em .napse/tasks/ e aparecerá como alteração local.
+5. O app não cria commit, push ou merge automaticamente.
 
-## Começar a usar o Git Todo
+## CI e releases
 
-1. Abra Napse Digital.
-2. Selecione um repositório Git existente ou clique em **Criar workspace Napse**.
-3. A inicialização cria `.napse/organization.yaml` e as pastas-base, sem sobrescrever arquivos existentes.
-4. Abra **Todo** e crie uma tarefa.
-5. O arquivo será escrito em `.napse/tasks/task_*.md`.
-6. O estado aparece no módulo **Repositórios** como alteração local.
-7. O app não cria commit ou push automaticamente. Revise e faça commit quando decidir.
+A CI usa pnpm 12.24.0 e Node 24. Durante o bootstrap, gera pnpm-lock.yaml e o publica como artifact temporário. Após incorporar o lockfile ao Git, endureça as workflows para frozen-lockfile e habilite cache pnpm.
 
-## GitHub: publicar o projeto
+A workflow de release pode gerar instaladores Windows (NSIS/portable), macOS (DMG/ZIP) e Linux (AppImage/DEB) a partir de uma tag v*. Instaladores só são considerados entregues após uma execução real de release concluída com sucesso.
 
-A integração conectada nesta conversa permite ler/alterar conteúdo de repositórios e PRs, mas não disponibiliza uma operação para criar um repositório novo. Depois de criar um repositório privado vazio na organização/conta desejada, execute:
+## Repositório
 
-```bash
-git init
-git add .
-git commit -m "chore: bootstrap Napse Digital Desktop"
-git branch -M main
-git remote add origin https://github.com/OWNER/napse-digital-desktop.git
-git push -u origin main
-```
+[Napse-Digital/napse-digital-desktop](https://github.com/Napse-Digital/napse-digital-desktop) — privado.
 
-Ou, com GitHub CLI autenticado:
+Clone e instale:
 
-```bash
-gh repo create napse-digital-desktop --private --source=. --remote=origin --push
-```
+    git clone https://github.com/Napse-Digital/napse-digital-desktop.git
+    cd napse-digital-desktop
+    corepack enable pnpm
+    pnpm install
 
-Não publique este repositório como público sem revisar os dados internos e confirmar o nível de acesso.
+O projeto é proprietário (UNLICENSED). Não altere a visibilidade nem redistribua código/binários sem autorização.
 
-## Estrutura
+## Documentação
 
-```text
-src/
-  main/             Electron Main: Git, workspace, providers, vault, IPC
-  preload/          API explícita e limitada exposta ao Renderer
-  renderer/         React UI
-  shared/           Contratos compartilhados e canais IPC
-.napse/             Criado dentro do workspace Git, não no código-fonte do app
-SPEC.md             Especificação funcional e regras de negócio completas
-AGENTS.md           Instruções para modelos locais/agentes de código
- docs/
-  screens/          Especificação individual de 25 telas
-  architecture/     Arquitetura, Git, providers/MCP e segurança
-  implementation/   Incrementos, status e critérios de aceite
-  adr/              Decisões arquiteturais versionadas
-```
-
-## Fonte de verdade
-
-Git é a fonte canônica dos registros organizacionais e do Todo. A UI não pode depender de um estado em SQLite como única cópia. Preferências locais e secrets são dados da máquina; caches/índices são reconstruíveis. Consulte `docs/architecture/git-and-github.md`.
-
-## GitHub: integração da aplicação
-
-A conexão funcional com GitHub ainda não está implementada nesta base. A SPEC recomenda GitHub App com permissões granulares e Device Flow habilitado (o GitHub documenta esse fluxo para aplicações desktop). A registration deve ser criada pela Napse. O app usa Client ID, armazena access/refresh tokens no cofre local e nunca distribui a private key da GitHub App.
-
-## Integrações: conceitos separados
-
-- **OpenAI/Anthropic/Ollama/LM Studio:** provedores/modelos de inferência.
-- **MCP:** protocolo para conectar ferramentas, recursos e prompts locais/remotos.
-- **Agent Runtime:** executa processos/agentes de código e registra suas sessões.
-
-Conectar um provider não dá acesso ao Git ou a ferramentas. Conectar um MCP server não habilita automaticamente cada tool. Toda tool e ação mutável passa por autorização.
-
-## Documentação principal
-
-- [`SPEC.md`](SPEC.md) — requisitos e regras de negócio.
-- [`docs/reference/NAPSE-DIGITAL-MASTER-IMPLEMENTATION-BLUEPRINT-v0.1.md`](docs/reference/NAPSE-DIGITAL-MASTER-IMPLEMENTATION-BLUEPRINT-v0.1.md) — blueprint de origem preservado sem alterações.
-- [`docs/screens/README.md`](docs/screens/README.md) — catálogo de todas as telas.
-- [`docs/architecture/system-architecture.md`](docs/architecture/system-architecture.md) — arquitetura.
-- [`docs/architecture/providers-and-mcp.md`](docs/architecture/providers-and-mcp.md) — modelos e MCP.
-- [`docs/architecture/git-and-github.md`](docs/architecture/git-and-github.md) — Git/GitHub e PR review.
-- [`docs/architecture/security-governance.md`](docs/architecture/security-governance.md) — segurança e autonomia.
-- [`docs/implementation/STATUS.md`](docs/implementation/STATUS.md) — entregue vs planejado.
-
-## Licença
-
-Código proprietário. Este repositório não concede licença de redistribuição ou uso por terceiros.
+- SPEC.md — requisitos funcionais, regras de negócio e critérios de aceite.
+- docs/screens/ — especificação detalhada de cada tela.
+- docs/architecture/ — arquitetura, Git/GitHub, provedores, MCP e segurança.
+- docs/adr/ — decisões arquiteturais.
+- docs/reference/ — blueprint de origem preservado.
+- AGENTS.md — contrato de trabalho dos agentes de código.

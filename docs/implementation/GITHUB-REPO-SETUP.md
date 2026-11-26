@@ -1,41 +1,23 @@
-# Criar o repositório remoto
+# GitHub Repository Operations
 
-## Nome recomendado
+## Repositório oficial
 
-`napse-digital-desktop` — privado — owner a confirmar na organização GitHub Napse-Digital ou na conta do controlador.
+O repositório já existe em [Napse-Digital/napse-digital-desktop](https://github.com/Napse-Digital/napse-digital-desktop) e é privado. Use main como branch de integração e abra branches de trabalho/PRs para mudanças maiores. Não crie um segundo repositório para este produto.
 
-## Criar usando GitHub CLI
+## Gerenciador de pacotes
 
-Com `gh auth login` já concluído e permissão para criar repositório no owner desejado:
+Este repositório usa pnpm 12.24.0, definido no campo packageManager de package.json. Use Node.js 22.13+ (Node 24 recomendado) e execute:
 
-```bash
-gh repo create napse-digital-desktop --private --source=. --remote=origin --push
-```
+    corepack enable pnpm
+    pnpm --version
+    pnpm install
 
-Para direcionar à organização:
+Não adicione package-lock.json, yarn.lock ou use npm para instalar dependências. O único lockfile aceito é pnpm-lock.yaml.
 
-```bash
-gh repo create Napse-Digital/napse-digital-desktop --private --source=. --remote=origin --push
-```
+## Lockfile e CI
 
-## Criar pela interface web
+A primeira CI usa pnpm install --no-frozen-lockfile apenas para bootstrap e publica um artifact temporário com o lockfile gerado. Incorpore pnpm-lock.yaml ao repositório após essa execução. Em seguida, altere CI e release para pnpm install --frozen-lockfile e habilite o cache pnpm no setup-node.
 
-1. Crie um repositório vazio e privado chamado `napse-digital-desktop`.
-2. Não inicialize com README, LICENSE ou .gitignore (os arquivos já existem localmente).
-3. Na pasta do projeto, execute:
+## Releases
 
-```bash
-git init
-git add .
-git commit -m "chore: bootstrap Napse Digital Desktop"
-git branch -M main
-git remote add origin https://github.com/OWNER/napse-digital-desktop.git
-git push -u origin main
-```
-
-4. Abra Actions e confira `CI`.
-5. Crie tag `v0.1.0` depois de revisar os testes. `Desktop Release` gera instaladores nas três plataformas e anexa os arquivos ao GitHub Release.
-
-## Limite da integração GitHub desta sessão
-
-A conexão disponível aqui oferece leitura e escrita de arquivos/branches/commits/PRs em repositórios existentes, mas não expõe uma ação de criação de repositório. Por isso esta entrega contém o repositório local pronto para inicializar/publicar, mas não afirma que o repositório remoto já existe.
+Após CI verde e revisão humana, crie uma tag semver (v0.1.0, por exemplo). A workflow Desktop Release empacota Windows, macOS e Linux e publica os instaladores no GitHub Release. Não crie tags de release antes de validar typecheck, testes e builds de cada plataforma.
