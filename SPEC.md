@@ -797,7 +797,7 @@ O hook local acelera feedback, mas não é fronteira de confiança: CI repete os
 
 Cada claim com valor decisório deve incluir sujeito, predicado, objeto, tipo epistemológico, status, source refs, confiança, valid time, recorded time, principal criador, approval quando exigida e claim superseded quando aplicável.
 
-## 10.4 Result/Evidence
+## 10.5 Result/Evidence
 
 Resultado exige `result_id`, objetivo, objeto afetado, condição de sucesso, método de verificação, artefatos esperados, critérios, limites de qualidade, responsável, aprovação requerida e status. Evidence possui ID, tipo, origem, timestamp, hash quando aplicável e referência a arquivo/log/test/trace/commit/PR.
 
