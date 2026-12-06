@@ -15,6 +15,14 @@ const bridge: NapseBridge = {
     create: (input) => ipcRenderer.invoke(IPC.tasksCreate, input),
     updateStatus: (input) => ipcRenderer.invoke(IPC.tasksUpdateStatus, input)
   },
+  github: {
+    status: () => ipcRenderer.invoke(IPC.githubStatus),
+    configure: (input) => ipcRenderer.invoke(IPC.githubConfigure, input),
+    startDeviceFlow: () => ipcRenderer.invoke(IPC.githubStartDeviceFlow),
+    pollDeviceFlow: () => ipcRenderer.invoke(IPC.githubPollDeviceFlow),
+    disconnect: () => ipcRenderer.invoke(IPC.githubDisconnect),
+    repositories: () => ipcRenderer.invoke(IPC.githubRepositories)
+  },
   providers: {
     list: () => ipcRenderer.invoke(IPC.providersList),
     save: (input) => ipcRenderer.invoke(IPC.providersSave, input),

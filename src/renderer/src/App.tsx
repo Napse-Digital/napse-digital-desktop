@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { GitStatus, ProviderHealth, ProviderSummary, TaskRecord, TaskStatus, WorkspaceInfo } from '../../shared/contracts'
+import GitHubIntegrationPage from './GitHubIntegrationPage'
 
 type PageKey = 'overview' | 'todo' | 'projects' | 'operations' | 'agents' | 'agent-session' | 'agent-chat' | 'review' | 'repositories' | 'branches' | 'organization' | 'customers' | 'knowledge' | 'decisions' | 'approvals' | 'providers' | 'mcp' | 'integrations' | 'governance' | 'quality' | 'finance' | 'assets' | 'settings'
 const navGroups: { label: string; items: { key: PageKey; label: string; glyph: string }[] }[] = [
@@ -60,8 +61,9 @@ export default function App() {
         {page === 'todo' && <TodoPage workspace={workspace} onInitialize={() => void chooseWorkspace(true)} />}
         {page === 'repositories' && <RepositoriesPage workspace={workspace} git={git} onConnect={() => void chooseWorkspace(false)} onInitialize={() => void chooseWorkspace(true)} onRefresh={() => void refreshWorkspace()} />}
         {page === 'providers' && <ProvidersPage />}
+        {page === 'integrations' && <GitHubIntegrationPage />}
         {page === 'settings' && <SettingsPage onInitialize={() => void chooseWorkspace(true)} />}
-        {!['overview', 'todo', 'repositories', 'providers', 'settings'].includes(page) && <PlaceholderPage page={page} onNavigate={setPage} />}
+        {!['overview', 'todo', 'repositories', 'providers', 'integrations', 'settings'].includes(page) && <PlaceholderPage page={page} onNavigate={setPage} />}
       </div>
     </main>
     {busy && <div className="busy-overlay"><div className="spinner"/>Processando…</div>}

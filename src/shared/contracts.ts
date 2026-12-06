@@ -69,10 +69,51 @@ export interface NapseBridge {
     create: (input: { title: string; description?: string; priority?: TaskPriority; acceptanceCriteria?: string[] }) => Promise<TaskRecord>
     updateStatus: (input: { id: string; status: TaskStatus }) => Promise<TaskRecord>
   }
+  github: {
+    status: () => Promise<GitHubAuthStatus>
+    configure: (input: { clientId: string }) => Promise<void>
+    startDeviceFlow: () => Promise<GitHubDeviceFlowStart>
+    pollDeviceFlow: () => Promise<GitHubDeviceFlowPoll>
+    disconnect: () => Promise<void>
+    repositories: () => Promise<GitHubRepositorySummary[]>
+  }
   providers: {
     list: () => Promise<ProviderSummary[]>
     save: (input: ProviderInput) => Promise<ProviderSummary>
     test: (providerId: string) => Promise<ProviderHealth>
   }
   shell: { openExternal: (url: string) => Promise<void> }
+}
+
+
+export interface GitHubAuthProfile {
+  userId: number
+  login: string
+  connectedAt: string
+  accessTokenExpiresAt: string
+  refreshTokenExpiresAt?: string
+}
+export interface GitHubAuthStatus {
+  configured: boolean
+  clientId: string | null
+  connected: boolean
+  profile: GitHubAuthProfile | null
+}
+export interface GitHubDeviceFlowStart {
+  userCode: string
+  verificationUri: string
+  expiresAt: string
+  intervalSeconds: number
+}
+export type GitHubDeviceFlowPoll =
+  | { status: 'pending'; retryAfterSeconds: number; expiresAt: string }
+  | { status: 'authorized'; profile: GitHubAuthProfile }
+export interface GitHubRepositorySummary {
+  id: number
+  name: string
+  fullName: string
+  owner: string
+  private: boolean
+  installationId: number
+  permissions: Record<string, string>
 }
