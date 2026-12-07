@@ -91,13 +91,15 @@ function Overview({ workspace, git, onConnect, onInitialize, onNavigate }: { wor
 function Metric({ label, value, hint }: { label: string; value: string; hint: string }) { return <div className="metric-card"><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-hint">{hint}</div></div> }
 function EmptyState({ title, detail }: { title: string; detail: string }) { return <div className="empty-state"><div className="empty-symbol">○</div><strong>{title}</strong><p>{detail}</p></div> }
 
+type IntakeTaskDraft = { key: string; repository: string; title: string; objective: string; criteria: string; dependencies: string[] }
+
 function IntakePage() {
   const [missionTitle, setMissionTitle] = useState('Nova missão Napse')
   const [missionObjective, setMissionObjective] = useState('')
-  const [repository, setRepository] = useState('Napse-Digital/Naf-Sdk')
-  const [taskTitle, setTaskTitle] = useState('')
-  const [taskObjective, setTaskObjective] = useState('')
-  const [criteria, setCriteria] = useState('')
+  const [tasks, setTasks] = useState<IntakeTaskDraft[]>([
+    { key: 'task_1', repository: 'Napse-Digital/Naf-Sdk', title: '', objective: '', criteria: '', dependencies: [] }
+  ])
+  const [nextTaskId, setNextTaskId] = useState(2)
   const [risk, setRisk] = useState<IntakeRiskLevel>('medium')
   const [profile, setProfile] = useState<DeliveryProfile>('standard')
   const [pr, setPr] = useState<PullRequestDisposition>('required')
@@ -106,6 +108,23 @@ function IntakePage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
+  function updateTask(index: number, patch: Partial<IntakeTaskDraft>) {
+    setTasks((current) => current.map((task, i) => i === index ? { ...task, ...patch } : task))
+    setPreview(null)
+  }
+  function addTask() {
+    setTasks((current) => [...current, {
+      key: `task_${nextTaskId}`, repository: '', title: '', objective: '', criteria: '', dependencies: []
+    }])
+    setNextTaskId((value) => value + 1)
+    setPreview(null)
+  }
+  function removeTask(key: string) {
+    setTasks((current) => current.filter((task) => task.key !== key).map((task) => ({
+      ...task, dependencies: task.dependencies.filter((dependency) => dependency !== key)
+    })))
+    setPreview(null)
+  }
   async function generatePreview() {
     try {
       setLoading(true)
@@ -115,17 +134,18 @@ function IntakePage() {
         mission_title: missionTitle,
         mission_objective: missionObjective,
         source: 'desktop',
-        tasks: [{
-          task_key: 'task_1',
-          repository,
-          title: taskTitle,
-          objective: taskObjective,
-          acceptance_criteria: criteria.split('\\n').map((item) => item.trim()).filter(Boolean),
+        tasks: tasks.map((task) => ({
+          task_key: task.key,
+          repository: task.repository,
+          title: task.title,
+          objective: task.objective,
+          acceptance_criteria: task.criteria.split('\\n').map((item) => item.trim()).filter(Boolean),
+          dependencies: task.dependencies,
           risk_level: risk,
           delivery_profile: profile,
-          pr_disposition: pr,
+          pr_disposition: tasks.length > 1 ? 'multi_repo' : pr,
           target_environment: environment
-        }]
+        }))
       })
       setPreview(result)
     } catch (e) {
@@ -134,6 +154,10 @@ function IntakePage() {
       setLoading(false)
     }
   }
+  const ready = missionTitle.trim().length >= 3 && missionObjective.trim().length > 0 &&
+    tasks.length > 0 && tasks.every((task) => task.repository.trim().length > 0 &&
+      task.title.trim().length >= 3 && task.objective.trim().length > 0 &&
+      task.criteria.split('\\n').some((item) => item.trim()))
 
   return <>
     <PageHeading eyebrow="WORK / INTAKE" title="Analisar antes de criar." description="Transforme uma demanda em uma proposta estruturada. O NAF classifica risco, perfil, PR, dependências e quality gates antes de qualquer escrita no GitHub." />
@@ -142,24 +166,30 @@ function IntakePage() {
         <div className="panel-head"><div><h3>Proposta da missão</h3><span>QG0 · prévia sem efeitos externos</span></div><span className="muted-tag">NAF</span></div>
         <label>Nome da missão<input value={missionTitle} onChange={(e) => { setMissionTitle(e.target.value); setPreview(null) }} maxLength={180} /></label>
         <label>Objetivo da missão<textarea value={missionObjective} onChange={(e) => { setMissionObjective(e.target.value); setPreview(null) }} rows={3} placeholder="Qual resultado precisa existir ao final?" /></label>
-        <div className="section-header"><div><h2>Tarefa proposta</h2><p>Uma Issue por unidade de trabalho e repositório responsável.</p></div></div>
-        <label>Repositório (owner/name)<input value={repository} onChange={(e) => { setRepository(e.target.value); setPreview(null) }} /></label>
-        <label>Título da tarefa<input value={taskTitle} onChange={(e) => { setTaskTitle(e.target.value); setPreview(null) }} maxLength={160} /></label>
-        <label>Resultado esperado<textarea value={taskObjective} onChange={(e) => { setTaskObjective(e.target.value); setPreview(null) }} rows={3} /></label>
-        <label>Critérios de aceite (um por linha)<textarea value={criteria} onChange={(e) => { setCriteria(e.target.value); setPreview(null) }} rows={3} placeholder="Ex.: Contrato validado por testes automatizados" /></label>
+        <div className="section-header"><div><h2>Unidades de trabalho</h2><p>Cada tarefa gera uma Issue no repositório responsável.</p></div><button className="secondary-button compact" onClick={addTask}>＋ Adicionar tarefa</button></div>
+        {tasks.map((task, index) => <div className="panel" key={task.key}>
+          <div className="panel-head"><div><h3>Tarefa {index + 1}</h3><span>{task.key}</span></div>{tasks.length > 1 && <button className="text-button" onClick={() => removeTask(task.key)}>Remover</button>}</div>
+          <label>Repositório (owner/name)<input value={task.repository} onChange={(e) => updateTask(index, { repository: e.target.value })} /></label>
+          <label>Título da tarefa<input value={task.title} onChange={(e) => updateTask(index, { title: e.target.value })} maxLength={160} /></label>
+          <label>Resultado esperado<textarea value={task.objective} onChange={(e) => updateTask(index, { objective: e.target.value })} rows={2} /></label>
+          <label>Critérios de aceite (um por linha)<textarea value={task.criteria} onChange={(e) => updateTask(index, { criteria: e.target.value })} rows={2} placeholder="Ex.: Contrato validado por testes automatizados" /></label>
+          {tasks.length > 1 && <label>Depende de (selecione uma ou mais tarefas)<select multiple value={task.dependencies} onChange={(e) => updateTask(index, { dependencies: Array.from(e.target.selectedOptions).map((option) => option.value) })}>{tasks.filter((other) => other.key !== task.key).map((other) => <option key={other.key} value={other.key}>{other.key} · {other.title || other.repository || 'Tarefa sem título'}</option>)}</select></label>}
+        </div>)}
+        <div className="section-header"><div><h2>Política de entrega</h2><p>Aplicada a cada tarefa; o NAF pode elevar o rigor.</p></div></div>
         <div className="settings-list">
           <div className="settings-row"><div><strong>Risco</strong><p>Impacto potencial da mudança.</p></div><select value={risk} onChange={(e) => { setRisk(e.target.value as IntakeRiskLevel); setPreview(null) }}><option value="low">Baixo</option><option value="medium">Médio</option><option value="high">Alto</option><option value="critical">Crítico</option></select></div>
           <div className="settings-row"><div><strong>Perfil de entrega</strong><p>Profundidade mínima dos gates.</p></div><select value={profile} onChange={(e) => { setProfile(e.target.value as DeliveryProfile); setPreview(null) }}><option value="rapid">Rapid</option><option value="standard">Standard</option><option value="strict">Strict</option></select></div>
-          <div className="settings-row"><div><strong>Disposição de PR</strong><p>Decisão inicial antes de criar a Issue.</p></div><select value={pr} onChange={(e) => { setPr(e.target.value as PullRequestDisposition); setPreview(null) }}><option value="none">Nenhum</option><option value="draft">Draft</option><option value="required">Obrigatório</option><option value="multi_repo">Multi-repositório</option></select></div>
+          <div className="settings-row"><div><strong>Disposição de PR</strong><p>Para missão com múltiplos repositórios, o NAF exige estratégia multi-repo.</p></div><select value={pr} onChange={(e) => { setPr(e.target.value as PullRequestDisposition); setPreview(null) }} disabled={tasks.length > 1}><option value="none">Nenhum</option><option value="draft">Draft</option><option value="required">Obrigatório</option><option value="multi_repo">Multi-repositório</option></select></div>
           <div className="settings-row"><div><strong>Ambiente alvo</strong><p>Contexto de entrega previsto.</p></div><select value={environment} onChange={(e) => { setEnvironment(e.target.value as IntakeEnvironment); setPreview(null) }}><option value="local">Local</option><option value="development">Desenvolvimento</option><option value="staging">Staging</option><option value="production">Produção</option></select></div>
         </div>
         {error && <div className="error-banner" role="alert">{error}</div>}
-        <div className="modal-actions"><button className="primary-button" onClick={() => void generatePreview()} disabled={loading || missionTitle.trim().length < 3 || !missionObjective.trim() || !repository.trim() || taskTitle.trim().length < 3 || !taskObjective.trim() || !criteria.split('\\n').some((item) => item.trim())}>{loading ? 'Analisando no NAF…' : 'Gerar prévia de intake'}</button></div>
+        <div className="modal-actions"><button className="primary-button" onClick={() => void generatePreview()} disabled={loading || !ready}>{loading ? 'Analisando no NAF…' : 'Gerar prévia de intake'}</button></div>
       </section>
       <section className="panel dependency-panel">
         <div className="panel-head"><div><h3>Limite de autoridade</h3><span>O intake não executa nem grava.</span></div><span className="muted-tag">READ ONLY</span></div>
         <ul className="requirement-list">
           <li>Classificação e plano são gerados pelo NAF.</li>
+          <li>Dependências formam um DAG; tarefas independentes podem compartilhar uma camada paralela.</li>
           <li>Issues e Project #1 não são alterados nesta etapa.</li>
           <li>Acesso aos repositórios e ao Project permanece não verificado.</li>
           <li>Qualquer escrita futura exige aprovação e adapter autenticado.</li>
@@ -169,13 +199,24 @@ function IntakePage() {
     {preview && <section className="panel">
       <div className="panel-head"><div><h3>Resultado da análise</h3><span>Prévia recebida e validada pelo processo principal</span></div><span className="connected-badge">PREVIEW VÁLIDO</span></div>
       <div className="repo-stats">
-        <div><small>PERFIL EFETIVO</small><strong>{preview.plan.tasks[0]?.effective_delivery_profile}</strong></div>
-        <div><small>PR</small><strong>{preview.plan.tasks[0]?.effective_pr_disposition}</strong></div>
+        <div><small>PERFIL MAIS RIGOROSO</small><strong>{preview.plan.tasks.map((task) => task.effective_delivery_profile).sort((a, b) => ['rapid', 'standard', 'strict'].indexOf(b) - ['rapid', 'standard', 'strict'].indexOf(a))[0]}</strong></div>
+        <div><small>REPOSITÓRIOS</small><strong>{preview.plan.repositories.length}</strong></div>
         <div><small>HASH DO PLANO</small><strong>{preview.plan_hash.slice(0, 12)}…</strong></div>
         <div><small>POLICY</small><strong>{preview.plan.policy_version}</strong></div>
       </div>
-      <div className="section-header"><div><h2>Quality gates</h2><p>Exigências derivadas da política do NAF.</p></div></div>
-      <div className="activity-list">{preview.plan.tasks[0]?.required_quality_gates.map((gate) => <div className="activity-row" key={gate}><span className="file-bullet">✓</span><span>{gate}</span><small>Obrigatório</small></div>)}</div>
+      <div className="section-header"><div><h2>Paralelismo da missão</h2><p>Camadas derivadas das dependências declaradas.</p></div></div>
+      <div className="activity-list">{preview.plan.parallel_groups.map((group, index) => <div className="activity-row" key={index}><span className="file-bullet">{index + 1}</span><span>{group.join(' · ')}</span><small>{group.length > 1 ? 'Paralelo' : 'Sequencial'}</small></div>)}</div>
+      {preview.plan.tasks.map((task) => <div className="panel" key={task.task_key}>
+        <div className="panel-head"><div><h3>{task.title}</h3><span>{task.repository} · {task.task_key}</span></div><span className="muted-tag">{task.effective_pr_disposition}</span></div>
+        <div className="repo-stats">
+          <div><small>PERFIL</small><strong>{task.effective_delivery_profile}</strong></div>
+          <div><small>RISCO</small><strong>{task.risk_level}</strong></div>
+          <div><small>AMBIENTE</small><strong>{task.target_environment}</strong></div>
+          <div><small>AUTO-MERGE</small><strong>Não autorizado</strong></div>
+        </div>
+        <div className="activity-list">{task.required_quality_gates.map((gate) => <div className="activity-row" key={gate}><span className="file-bullet">✓</span><span>{gate}</span><small>Gate</small></div>)}</div>
+        {task.policy_adjustments.map((adjustment) => <p className="provider-message" key={adjustment}>{adjustment}</p>)}
+      </div>)}
       <div className="section-header"><div><h2>Aprovações requeridas</h2><p>Não são concedidas automaticamente.</p></div></div>
       <div className="activity-list">{preview.plan.required_human_approvals.map((approval) => <div className="activity-row" key={approval}><span className="file-bullet">•</span><span>{approval}</span><small>Pendente</small></div>)}</div>
       <div className="info-panel"><strong>Sem escrita no GitHub</strong><p>Esta prévia não criou Issue nem item no Project #1. Repositório: {preview.repository_access_status}. Project: {preview.project_access_status}. Auto-merge autorizado: não.</p></div>
