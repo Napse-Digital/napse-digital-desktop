@@ -56,7 +56,7 @@ const previewSchema = z.object({
 })
 function localNafBaseUrl(): URL {
   const url = new URL(process.env.NAPSE_NAF_API_URL ?? 'http://127.0.0.1:8000')
-  const loopback = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(url.hostname)
+  const loopback = ['127.0.0.1', '::1', '[::1]'].includes(url.hostname)
   if (!loopback || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
     throw new Error('NAF deve estar disponível em um endpoint local loopback válido.')
   }
