@@ -45,3 +45,10 @@ Marcar módulo como implementado somente quando código, integração real, test
 - A decisão proposta de runtime é LangGraph no NAF; Temporal permanece fora da primeira fase.
 - **Não implementado por este documento:** multi-repo registry, scheduler, event ledger/SSE, hooks padronizados, PR evaluator e sincronização completa do Project #1.
 - A existência de contratos read-only e fixtures no NAF não é evidência de execução persistente ou streaming operacional.
+
+## SDLC — Quality Baseline (2026-12-07)
+
+- A matriz normativa proposta por repositório está em `docs/implementation/QUALITY-BASELINE.md`.
+- QG0–QG5 e os perfis `rapid`, `standard`, `strict` estão especificados; a matriz distingue comandos presentes na CI de gates ainda ausentes.
+- **Documentado, não ativado:** nenhum hook local, commit-msg gate, novo CI check, branch rule ou workflow foi instalado/alterado por esta baseline.
+- A revisão humana da matriz e a classificação de ClinicCortex e dr-leonardo-valadao permanecem pendentes.

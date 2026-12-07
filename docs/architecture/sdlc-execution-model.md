@@ -315,10 +315,10 @@ LangGraph fornece a estrutura de execução de agentes, streaming, checkpoints, 
 
 ### Ordem recomendada
 
-1. **Contracts + intake:** modelo de Task/Issue/Mission, preflight, risk/PR/profile, criação confirmada e Project #1.
-2. **Event backbone local:** SQLite ledger/outbox, NAF event contract, stream SSE/replay, IPC tipado e tela de runs.
-3. **Scheduler/worktrees:** leases, DAG/dependencies, resource limits, isolamento e cancel/pause/resume.
-4. **Quality baseline:** pre-commit, commit-msg, quality profiles por repo, CI gates e PR templates.
+1. **Quality baseline:** aprovar a matriz por repositório em `docs/implementation/QUALITY-BASELINE.md`; implementar QG1/QG1b e QG2 em pilotos controlados antes de ampliar a execução. A baseline é documental e ainda não ativa hooks, workflows ou branch rules.
+2. **Contracts + intake:** modelo de Task/Issue/Mission, preflight, risk/PR/profile, criação confirmada e Project #1.
+3. **Event backbone local:** SQLite ledger/outbox, NAF event contract, stream SSE/replay, IPC tipado e tela de runs.
+4. **Scheduler/worktrees:** leases, DAG/dependencies, resource limits, isolamento e cancel/pause/resume.
 5. **PR/review orchestration:** evaluator independente, SHA-pinned findings, approvals e integração conforme perfil.
 6. **Post-merge + observability:** deploy/smoke, health, rollback e métricas.
 
