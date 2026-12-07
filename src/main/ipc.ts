@@ -6,6 +6,7 @@ import { currentWorkspace, initializeWorkspace, selectWorkspace } from './servic
 import { readGitStatus } from './services/git'
 import { listProviders, saveProvider } from './services/settings'
 import { testProvider } from './services/providers'
+import { createIntakePreview } from './services/naf-intake'
 
 const taskCreateSchema = z.object({ title: z.string().trim().min(1).max(180), description: z.string().max(8000).optional(), priority: z.enum(['urgent', 'high', 'medium', 'low', 'none']).optional(), acceptanceCriteria: z.array(z.string().max(500)).max(30).optional() })
 const taskStatusSchema = z.object({ id: z.string().regex(/^task_[a-f0-9-]+$/), status: z.enum(['backlog', 'ready', 'in_progress', 'blocked', 'review', 'done', 'cancelled']) })
@@ -29,6 +30,7 @@ export function registerIpc(): void {
   register(IPC.tasksList, () => listTasks())
   register(IPC.tasksCreate, (input) => createTask(taskCreateSchema.parse(input)))
   register(IPC.tasksUpdateStatus, (input) => updateTaskStatus(taskStatusSchema.parse(input)))
+  register(IPC.intakePreview, (input) => createIntakePreview(input))
   register(IPC.providersList, () => listProviders())
   register(IPC.providersSave, (input) => saveProvider(providerSchema.parse(input)))
   register(IPC.providersTest, (id: string) => testProvider(id))

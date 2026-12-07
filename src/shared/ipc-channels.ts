@@ -7,6 +7,7 @@ export const IPC = {
   tasksList: 'tasks:list',
   tasksCreate: 'tasks:create',
   tasksUpdateStatus: 'tasks:update-status',
+  intakePreview: 'intake:preview',
   providersList: 'providers:list',
   providersSave: 'providers:save',
   providersTest: 'providers:test',

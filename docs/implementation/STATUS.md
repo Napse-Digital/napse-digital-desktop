@@ -37,11 +37,3 @@
 ## Critério para atualizar status
 
 Marcar módulo como implementado somente quando código, integração real, testes, documentação da tela e critérios de aceite correspondentes estiverem demonstrados. Registrar testes executados, ambiente, versão, fixtures e limitações.
-
-
-## SDLC multi-repositório — baseline arquitetural em elaboração
-
-- A arquitetura de intake, paralelismo, eventos, quality gates, branches/PRs e autonomia está registrada em `docs/architecture/sdlc-execution-model.md`.
-- A decisão proposta de runtime é LangGraph no NAF; Temporal permanece fora da primeira fase.
-- **Não implementado por este documento:** multi-repo registry, scheduler, event ledger/SSE, hooks padronizados, PR evaluator e sincronização completa do Project #1.
-- A existência de contratos read-only e fixtures no NAF não é evidência de execução persistente ou streaming operacional.
