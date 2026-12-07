@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { GitStatus, ProviderHealth, ProviderSummary, TaskRecord, TaskStatus, WorkspaceInfo } from '../../shared/contracts'
+import type { DeliveryProfile, GitStatus, IntakeEnvironment, IntakePreview, IntakeRiskLevel, ProviderHealth, ProviderSummary, PullRequestDisposition, TaskRecord, TaskStatus, WorkspaceInfo } from '../../shared/contracts'
 
-type PageKey = 'overview' | 'todo' | 'projects' | 'operations' | 'agents' | 'agent-session' | 'agent-chat' | 'review' | 'repositories' | 'branches' | 'organization' | 'customers' | 'knowledge' | 'decisions' | 'approvals' | 'providers' | 'mcp' | 'integrations' | 'governance' | 'quality' | 'finance' | 'assets' | 'settings'
+type PageKey = 'overview' | 'todo' | 'intake' | 'projects' | 'operations' | 'agents' | 'agent-session' | 'agent-chat' | 'review' | 'repositories' | 'branches' | 'organization' | 'customers' | 'knowledge' | 'decisions' | 'approvals' | 'providers' | 'mcp' | 'integrations' | 'governance' | 'quality' | 'finance' | 'assets' | 'settings'
 const navGroups: { label: string; items: { key: PageKey; label: string; glyph: string }[] }[] = [
-  { label: 'WORK', items: [{ key: 'overview', label: 'Visão geral', glyph: '⌂' }, { key: 'todo', label: 'Todo', glyph: '☷' }, { key: 'projects', label: 'Projetos', glyph: '▦' }, { key: 'operations', label: 'Operações', glyph: '◷' }, { key: 'customers', label: 'Clientes e comercial', glyph: '◉' }] },
+  { label: 'WORK', items: [{ key: 'overview', label: 'Visão geral', glyph: '⌂' }, { key: 'todo', label: 'Todo', glyph: '☷' }, { key: 'intake', label: 'Intake de missões', glyph: '⇢' }, { key: 'projects', label: 'Projetos', glyph: '▦' }, { key: 'operations', label: 'Operações', glyph: '◷' }, { key: 'customers', label: 'Clientes e comercial', glyph: '◉' }] },
   { label: 'ENGINEERING', items: [{ key: 'agents', label: 'Agentes', glyph: '✳' }, { key: 'agent-session', label: 'Execuções', glyph: '⌁' }, { key: 'agent-chat', label: 'Conversas', glyph: '◫' }, { key: 'review', label: 'Review Center', glyph: '⑂' }, { key: 'repositories', label: 'Repositórios', glyph: '⌘' }, { key: 'branches', label: 'Branches e worktrees', glyph: '⑂' }] },
   { label: 'ORGANIZATION', items: [{ key: 'organization', label: 'Organização', glyph: '⌘' }, { key: 'knowledge', label: 'Conhecimento', glyph: '▤' }, { key: 'decisions', label: 'Decisões', glyph: '◇' }, { key: 'approvals', label: 'Aprovações', glyph: '✓' }, { key: 'finance', label: 'Financeiro', glyph: '$' }, { key: 'assets', label: 'Ativos e capacidades', glyph: '⬡' }] },
   { label: 'CONTROL', items: [{ key: 'providers', label: 'Modelos e provedores', glyph: '◌' }, { key: 'mcp', label: 'MCP e ferramentas', glyph: '⌘' }, { key: 'integrations', label: 'Integrações / GitHub', glyph: '↗' }, { key: 'governance', label: 'Governança', glyph: '⛨' }, { key: 'quality', label: 'Qualidade e incidentes', glyph: '⚑' }, { key: 'settings', label: 'Configurações', glyph: '⚙' }] }
 ]
 const pageTitles: Record<PageKey, string> = {
-  overview: 'Visão geral', todo: 'Todo', projects: 'Projetos', operations: 'Operações', agents: 'Agentes', 'agent-session': 'Execuções de agentes', 'agent-chat': 'Conversas com agentes', review: 'Review Center', repositories: 'Repositórios', branches: 'Branches e worktrees', organization: 'Organização', customers: 'Clientes e comercial', knowledge: 'Conhecimento', decisions: 'Decisões', approvals: 'Aprovações', providers: 'Modelos e provedores', mcp: 'MCP e ferramentas', integrations: 'Integrações / GitHub', governance: 'Governança', quality: 'Qualidade e incidentes', finance: 'Financeiro', assets: 'Ativos e capacidades', settings: 'Configurações'
+  overview: 'Visão geral', todo: 'Todo', intake: 'Intake de missões', projects: 'Projetos', operations: 'Operações', agents: 'Agentes', 'agent-session': 'Execuções de agentes', 'agent-chat': 'Conversas com agentes', review: 'Review Center', repositories: 'Repositórios', branches: 'Branches e worktrees', organization: 'Organização', customers: 'Clientes e comercial', knowledge: 'Conhecimento', decisions: 'Decisões', approvals: 'Aprovações', providers: 'Modelos e provedores', mcp: 'MCP e ferramentas', integrations: 'Integrações / GitHub', governance: 'Governança', quality: 'Qualidade e incidentes', finance: 'Financeiro', assets: 'Ativos e capacidades', settings: 'Configurações'
 }
 const statusLabels: Record<TaskStatus, string> = { backlog: 'Backlog', ready: 'Pronta', in_progress: 'Em andamento', blocked: 'Bloqueada', review: 'Em revisão', done: 'Concluída', cancelled: 'Cancelada' }
 
@@ -58,10 +58,11 @@ export default function App() {
         {notice && <div className="notice" role="status">{notice}<button onClick={() => setNotice('')}>Fechar</button></div>}
         {page === 'overview' && <Overview workspace={workspace} git={git} onConnect={() => void chooseWorkspace(false)} onInitialize={() => void chooseWorkspace(true)} onNavigate={setPage} />}
         {page === 'todo' && <TodoPage workspace={workspace} onInitialize={() => void chooseWorkspace(true)} />}
+        {page === 'intake' && <IntakePage />}
         {page === 'repositories' && <RepositoriesPage workspace={workspace} git={git} onConnect={() => void chooseWorkspace(false)} onInitialize={() => void chooseWorkspace(true)} onRefresh={() => void refreshWorkspace()} />}
         {page === 'providers' && <ProvidersPage />}
         {page === 'settings' && <SettingsPage onInitialize={() => void chooseWorkspace(true)} />}
-        {!['overview', 'todo', 'repositories', 'providers', 'settings'].includes(page) && <PlaceholderPage page={page} onNavigate={setPage} />}
+        {!['overview', 'todo', 'intake', 'repositories', 'providers', 'settings'].includes(page) && <PlaceholderPage page={page} onNavigate={setPage} />}
       </div>
     </main>
     {busy && <div className="busy-overlay"><div className="spinner"/>Processando…</div>}
@@ -89,6 +90,98 @@ function Overview({ workspace, git, onConnect, onInitialize, onNavigate }: { wor
 }
 function Metric({ label, value, hint }: { label: string; value: string; hint: string }) { return <div className="metric-card"><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-hint">{hint}</div></div> }
 function EmptyState({ title, detail }: { title: string; detail: string }) { return <div className="empty-state"><div className="empty-symbol">○</div><strong>{title}</strong><p>{detail}</p></div> }
+
+function IntakePage() {
+  const [missionTitle, setMissionTitle] = useState('Nova missão Napse')
+  const [missionObjective, setMissionObjective] = useState('')
+  const [repository, setRepository] = useState('Napse-Digital/Naf-Sdk')
+  const [taskTitle, setTaskTitle] = useState('')
+  const [taskObjective, setTaskObjective] = useState('')
+  const [criteria, setCriteria] = useState('')
+  const [risk, setRisk] = useState<IntakeRiskLevel>('medium')
+  const [profile, setProfile] = useState<DeliveryProfile>('standard')
+  const [pr, setPr] = useState<PullRequestDisposition>('required')
+  const [environment, setEnvironment] = useState<IntakeEnvironment>('development')
+  const [preview, setPreview] = useState<IntakePreview | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  async function generatePreview() {
+    try {
+      setLoading(true)
+      setError('')
+      setPreview(null)
+      const result = await window.napse.intake.preview({
+        mission_title: missionTitle,
+        mission_objective: missionObjective,
+        source: 'desktop',
+        tasks: [{
+          task_key: 'task_1',
+          repository,
+          title: taskTitle,
+          objective: taskObjective,
+          acceptance_criteria: criteria.split('\\n').map((item) => item.trim()).filter(Boolean),
+          risk_level: risk,
+          delivery_profile: profile,
+          pr_disposition: pr,
+          target_environment: environment
+        }]
+      })
+      setPreview(result)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível gerar a prévia no NAF.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return <>
+    <PageHeading eyebrow="WORK / INTAKE" title="Analisar antes de criar." description="Transforme uma demanda em uma proposta estruturada. O NAF classifica risco, perfil, PR, dependências e quality gates antes de qualquer escrita no GitHub." />
+    <div className="module-layout">
+      <section className="panel">
+        <div className="panel-head"><div><h3>Proposta da missão</h3><span>QG0 · prévia sem efeitos externos</span></div><span className="muted-tag">NAF</span></div>
+        <label>Nome da missão<input value={missionTitle} onChange={(e) => { setMissionTitle(e.target.value); setPreview(null) }} maxLength={180} /></label>
+        <label>Objetivo da missão<textarea value={missionObjective} onChange={(e) => { setMissionObjective(e.target.value); setPreview(null) }} rows={3} placeholder="Qual resultado precisa existir ao final?" /></label>
+        <div className="section-header"><div><h2>Tarefa proposta</h2><p>Uma Issue por unidade de trabalho e repositório responsável.</p></div></div>
+        <label>Repositório (owner/name)<input value={repository} onChange={(e) => { setRepository(e.target.value); setPreview(null) }} /></label>
+        <label>Título da tarefa<input value={taskTitle} onChange={(e) => { setTaskTitle(e.target.value); setPreview(null) }} maxLength={160} /></label>
+        <label>Resultado esperado<textarea value={taskObjective} onChange={(e) => { setTaskObjective(e.target.value); setPreview(null) }} rows={3} /></label>
+        <label>Critérios de aceite (um por linha)<textarea value={criteria} onChange={(e) => { setCriteria(e.target.value); setPreview(null) }} rows={3} placeholder="Ex.: Contrato validado por testes automatizados" /></label>
+        <div className="settings-list">
+          <div className="settings-row"><div><strong>Risco</strong><p>Impacto potencial da mudança.</p></div><select value={risk} onChange={(e) => { setRisk(e.target.value as IntakeRiskLevel); setPreview(null) }}><option value="low">Baixo</option><option value="medium">Médio</option><option value="high">Alto</option><option value="critical">Crítico</option></select></div>
+          <div className="settings-row"><div><strong>Perfil de entrega</strong><p>Profundidade mínima dos gates.</p></div><select value={profile} onChange={(e) => { setProfile(e.target.value as DeliveryProfile); setPreview(null) }}><option value="rapid">Rapid</option><option value="standard">Standard</option><option value="strict">Strict</option></select></div>
+          <div className="settings-row"><div><strong>Disposição de PR</strong><p>Decisão inicial antes de criar a Issue.</p></div><select value={pr} onChange={(e) => { setPr(e.target.value as PullRequestDisposition); setPreview(null) }}><option value="none">Nenhum</option><option value="draft">Draft</option><option value="required">Obrigatório</option><option value="multi_repo">Multi-repositório</option></select></div>
+          <div className="settings-row"><div><strong>Ambiente alvo</strong><p>Contexto de entrega previsto.</p></div><select value={environment} onChange={(e) => { setEnvironment(e.target.value as IntakeEnvironment); setPreview(null) }}><option value="local">Local</option><option value="development">Desenvolvimento</option><option value="staging">Staging</option><option value="production">Produção</option></select></div>
+        </div>
+        {error && <div className="error-banner" role="alert">{error}</div>}
+        <div className="modal-actions"><button className="primary-button" onClick={() => void generatePreview()} disabled={loading || missionTitle.trim().length < 3 || !missionObjective.trim() || !repository.trim() || taskTitle.trim().length < 3 || !taskObjective.trim() || !criteria.split('\\n').some((item) => item.trim())}>{loading ? 'Analisando no NAF…' : 'Gerar prévia de intake'}</button></div>
+      </section>
+      <section className="panel dependency-panel">
+        <div className="panel-head"><div><h3>Limite de autoridade</h3><span>O intake não executa nem grava.</span></div><span className="muted-tag">READ ONLY</span></div>
+        <ul className="requirement-list">
+          <li>Classificação e plano são gerados pelo NAF.</li>
+          <li>Issues e Project #1 não são alterados nesta etapa.</li>
+          <li>Acesso aos repositórios e ao Project permanece não verificado.</li>
+          <li>Qualquer escrita futura exige aprovação e adapter autenticado.</li>
+        </ul>
+      </section>
+    </div>
+    {preview && <section className="panel">
+      <div className="panel-head"><div><h3>Resultado da análise</h3><span>Prévia recebida e validada pelo processo principal</span></div><span className="connected-badge">PREVIEW VÁLIDO</span></div>
+      <div className="repo-stats">
+        <div><small>PERFIL EFETIVO</small><strong>{preview.plan.tasks[0]?.effective_delivery_profile}</strong></div>
+        <div><small>PR</small><strong>{preview.plan.tasks[0]?.effective_pr_disposition}</strong></div>
+        <div><small>HASH DO PLANO</small><strong>{preview.plan_hash.slice(0, 12)}…</strong></div>
+        <div><small>POLICY</small><strong>{preview.plan.policy_version}</strong></div>
+      </div>
+      <div className="section-header"><div><h2>Quality gates</h2><p>Exigências derivadas da política do NAF.</p></div></div>
+      <div className="activity-list">{preview.plan.tasks[0]?.required_quality_gates.map((gate) => <div className="activity-row" key={gate}><span className="file-bullet">✓</span><span>{gate}</span><small>Obrigatório</small></div>)}</div>
+      <div className="section-header"><div><h2>Aprovações requeridas</h2><p>Não são concedidas automaticamente.</p></div></div>
+      <div className="activity-list">{preview.plan.required_human_approvals.map((approval) => <div className="activity-row" key={approval}><span className="file-bullet">•</span><span>{approval}</span><small>Pendente</small></div>)}</div>
+      <div className="info-panel"><strong>Sem escrita no GitHub</strong><p>Esta prévia não criou Issue nem item no Project #1. Repositório: {preview.repository_access_status}. Project: {preview.project_access_status}. Auto-merge autorizado: não.</p></div>
+    </section>}
+  </>
+}
 
 function TodoPage({ workspace, onInitialize }: { workspace: WorkspaceInfo | null; onInitialize: () => void }) {
   const [tasks, setTasks] = useState<TaskRecord[]>([])
