@@ -4,14 +4,7 @@
 
 ## Flow
 
-```text
-Renderer -> typed NapseBridge.intake.preview()
-         -> allowlisted Electron IPC channel
-         -> Main validates the request with Zod
-         -> Main calls NAF POST /v1/intake/preview over loopback
-         -> Main validates the response contract
-         -> typed preview returned to Renderer
-```
+Renderer → typed `NapseBridge.intake.preview()` → allowlisted Electron IPC → Main validates the request with Zod → Main calls NAF `POST /v1/intake/preview` over loopback → Main validates the response contract → typed preview returned to Renderer.
 
 The Renderer never receives the NAF endpoint configuration, process handles, or credentials. The IPC surface is a single typed preview command; it does not expose generic HTTP, arbitrary URLs, or generic IPC.
 

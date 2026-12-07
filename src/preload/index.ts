@@ -15,9 +15,7 @@ const bridge: NapseBridge = {
     create: (input) => ipcRenderer.invoke(IPC.tasksCreate, input),
     updateStatus: (input) => ipcRenderer.invoke(IPC.tasksUpdateStatus, input)
   },
-  intake: {
-    preview: (input) => ipcRenderer.invoke(IPC.intakePreview, input)
-  },
+  intake: { preview: (input) => ipcRenderer.invoke(IPC.intakePreview, input) },
   providers: {
     list: () => ipcRenderer.invoke(IPC.providersList),
     save: (input) => ipcRenderer.invoke(IPC.providersSave, input),
