@@ -143,7 +143,7 @@ function IntakePage() {
           dependencies: task.dependencies,
           risk_level: risk,
           delivery_profile: profile,
-          pr_disposition: tasks.length > 1 ? 'multi_repo' : pr,
+          pr_disposition: isMultiRepo ? 'multi_repo' : pr,
           target_environment: environment
         }))
       })
@@ -154,6 +154,8 @@ function IntakePage() {
       setLoading(false)
     }
   }
+  const repositoryCount = new Set(tasks.map((task) => task.repository.trim()).filter(Boolean)).size
+  const isMultiRepo = repositoryCount > 1
   const ready = missionTitle.trim().length >= 3 && missionObjective.trim().length > 0 &&
     tasks.length > 0 && tasks.every((task) => task.repository.trim().length > 0 &&
       task.title.trim().length >= 3 && task.objective.trim().length > 0 &&
@@ -179,7 +181,7 @@ function IntakePage() {
         <div className="settings-list">
           <div className="settings-row"><div><strong>Risco</strong><p>Impacto potencial da mudança.</p></div><select value={risk} onChange={(e) => { setRisk(e.target.value as IntakeRiskLevel); setPreview(null) }}><option value="low">Baixo</option><option value="medium">Médio</option><option value="high">Alto</option><option value="critical">Crítico</option></select></div>
           <div className="settings-row"><div><strong>Perfil de entrega</strong><p>Profundidade mínima dos gates.</p></div><select value={profile} onChange={(e) => { setProfile(e.target.value as DeliveryProfile); setPreview(null) }}><option value="rapid">Rapid</option><option value="standard">Standard</option><option value="strict">Strict</option></select></div>
-          <div className="settings-row"><div><strong>Disposição de PR</strong><p>Para missão com múltiplos repositórios, o NAF exige estratégia multi-repo.</p></div><select value={pr} onChange={(e) => { setPr(e.target.value as PullRequestDisposition); setPreview(null) }} disabled={tasks.length > 1}><option value="none">Nenhum</option><option value="draft">Draft</option><option value="required">Obrigatório</option><option value="multi_repo">Multi-repositório</option></select></div>
+          <div className="settings-row"><div><strong>Disposição de PR</strong><p>Para missão com múltiplos repositórios, o NAF exige estratégia multi-repo.</p></div><select value={pr} onChange={(e) => { setPr(e.target.value as PullRequestDisposition); setPreview(null) }} disabled={isMultiRepo}><option value="none">Nenhum</option><option value="draft">Draft</option><option value="required">Obrigatório</option><option value="multi_repo">Multi-repositório</option></select></div>
           <div className="settings-row"><div><strong>Ambiente alvo</strong><p>Contexto de entrega previsto.</p></div><select value={environment} onChange={(e) => { setEnvironment(e.target.value as IntakeEnvironment); setPreview(null) }}><option value="local">Local</option><option value="development">Desenvolvimento</option><option value="staging">Staging</option><option value="production">Produção</option></select></div>
         </div>
         {error && <div className="error-banner" role="alert">{error}</div>}
@@ -205,7 +207,7 @@ function IntakePage() {
         <div><small>POLICY</small><strong>{preview.plan.policy_version}</strong></div>
       </div>
       <div className="section-header"><div><h2>Paralelismo da missão</h2><p>Camadas derivadas das dependências declaradas.</p></div></div>
-      <div className="activity-list">{preview.plan.parallel_groups.map((group, index) => <div className="activity-row" key={index}><span className="file-bullet">{index + 1}</span><span>{group.join(' · ')}</span><small>{group.length > 1 ? 'Paralelo' : 'Sequencial'}</small></div>)}</div>
+      <div className="activity-list">{preview.plan.parallel_groups.map((group, index) => <div className="activity-row" key={index}><span className="file-bullet">{index + 1}</span><span>{group.join(' · ')}</span><small>{group.length > 1 ? 'Paralelo' : 'Camada'}</small></div>)}</div>
       {preview.plan.tasks.map((task) => <div className="panel" key={task.task_key}>
         <div className="panel-head"><div><h3>{task.title}</h3><span>{task.repository} · {task.task_key}</span></div><span className="muted-tag">{task.effective_pr_disposition}</span></div>
         <div className="repo-stats">
@@ -215,6 +217,7 @@ function IntakePage() {
           <div><small>AUTO-MERGE</small><strong>Não autorizado</strong></div>
         </div>
         <div className="activity-list">{task.required_quality_gates.map((gate) => <div className="activity-row" key={gate}><span className="file-bullet">✓</span><span>{gate}</span><small>Gate</small></div>)}</div>
+        {task.required_human_approvals.length > 0 && <><div className="section-header"><div><h2>Aprovações desta tarefa</h2><p>Autorização ainda pendente.</p></div></div><div className="activity-list">{task.required_human_approvals.map((approval) => <div className="activity-row" key={approval}><span className="file-bullet">•</span><span>{approval}</span><small>Pendente</small></div>)}</div></>}
         {task.policy_adjustments.map((adjustment) => <p className="provider-message" key={adjustment}>{adjustment}</p>)}
       </div>)}
       <div className="section-header"><div><h2>Aprovações requeridas</h2><p>Não são concedidas automaticamente.</p></div></div>
