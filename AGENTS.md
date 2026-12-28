@@ -17,6 +17,13 @@ Este arquivo é o contrato operacional para modelos locais, coding agents e cont
 - Não armazene API keys, OAuth tokens, segredos ou PII desnecessária em Git.
 - Não crie commit, push, merge, deploy ou release sem autorização contextual.
 
+## Cache `.napse`
+
+- `.napse/` é apenas um cache reconstruível de implementação; nunca fonte de verdade organizacional, de produto, de identidade, policy ou lifecycle.
+- Não inicialize `organization.yaml`, projetos, missões, decisões, policies ou eventos canônicos dentro de `.napse/`.
+- Notas em `.napse/tasks/` não são automaticamente WorkUnits do ALDC.
+- Siga a [convenção de cache `.napse`](https://github.com/Napse-Digital/napse/blob/main/docs/solution-engineering-architecture/implementation-continuity-cache.md).
+
 ## Electron e segurança
 
 - Main process é o único lugar para filesystem, Git, subprocessos, secrets e integrações privilegiadas.

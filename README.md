@@ -43,6 +43,10 @@ Validação e empacotamento:
 
 O pnpm-lock.yaml está versionado no Git. CI e release usam pnpm install --frozen-lockfile.
 
+## Cache de implementação
+
+O diretório `.napse/` é reservado a contexto reconstruível para agentes de implementação; não contém registros canônicos da organização. Consulte o [padrão `.napse` da Napse](https://github.com/Napse-Digital/napse/blob/main/docs/solution-engineering-architecture/implementation-continuity-cache.md).
+
 ## Git Todo
 
 1. Abra Napse Digital e selecione um repositório Git.
