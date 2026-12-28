@@ -36,6 +36,9 @@ function parseTask(file: string, raw: string): TaskRecord | null {
     sourcePath: `.napse/tasks/${file}`
   }
 }
+// TODO(owner decision): this scaffold still stores Todo records under .napse/tasks.
+// The .napse contract reserves that directory for implementation context only;
+// move canonical Todo storage after its owning repository/path is approved.
 async function taskDir(): Promise<string> {
   const workspace = await getWorkspace()
   if (!workspace) throw new Error('Selecione um repositório antes de acessar as tarefas.')

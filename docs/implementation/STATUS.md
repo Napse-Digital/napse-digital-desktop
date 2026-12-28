@@ -8,7 +8,8 @@
 | Electron shell | Parcial implementado | Main, Preload e electron-vite |
 | Navegação | Parcial implementado | Sidebar e páginas com estados documentados |
 | Workspace Git | Implementado básico | Selecionar repo e persistir workspace local |
-| Inicialização .napse/ | Implementado básico | Serviço de workspace |
+| Inicialização .napse/ cache | Implementado básico | README, context/project-state, context/sources, progress e notas locais; não cria registros organizacionais |
+| Canonical Todo storage path | Bloqueado por decisão | Scaffold ainda lê/escreve .napse/tasks; conflita com a convenção de cache e requer escolha do repositório/diretório canônico |
 | Todo Markdown/YAML | Implementado básico | create/list/update-status |
 | Git status | Implementado básico | Serviço Git |
 | Teste de provider | Implementado básico | Serviço de provedores |

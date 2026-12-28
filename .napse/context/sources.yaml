@@ -1,0 +1,37 @@
+schema_version: 1
+snapshot:
+  generated_on: "2026-12-28"
+  repository: "Napse-Digital/napse-digital-desktop"
+  branch: "main"
+  commit: "eb39f669fe2760da8d6a4e358aeddc9f346535fc"
+sources:
+  - id: product-specification
+    authority: "requisitos de produto"
+    path: "SPEC.md"
+    uri: "https://github.com/Napse-Digital/napse-digital-desktop/blob/main/SPEC.md"
+    ref: "main"
+    verified_on: "2026-12-28"
+  - id: system-architecture
+    authority: "arquitetura de sistema"
+    path: "docs/architecture/system-architecture.md"
+    uri: "https://github.com/Napse-Digital/napse-digital-desktop/blob/main/docs/architecture/system-architecture.md"
+    ref: "main"
+    verified_on: "2026-12-28"
+  - id: git-and-github
+    authority: "contrato Git/workspace e integração"
+    path: "docs/architecture/git-and-github.md"
+    uri: "https://github.com/Napse-Digital/napse-digital-desktop/blob/main/docs/architecture/git-and-github.md"
+    ref: "main"
+    verified_on: "2026-12-28"
+  - id: implementation-status
+    authority: "estado do scaffold verificado"
+    path: "docs/implementation/STATUS.md"
+    uri: "https://github.com/Napse-Digital/napse-digital-desktop/blob/main/docs/implementation/STATUS.md"
+    ref: "main"
+    verified_on: "2026-12-28"
+  - id: cache-standard
+    authority: "padrão transversal .napse"
+    path: "docs/solution-engineering-architecture/implementation-continuity-cache.md"
+    uri: "https://github.com/Napse-Digital/napse/blob/main/docs/solution-engineering-architecture/implementation-continuity-cache.md"
+    ref: "main"
+    verified_on: "2026-12-28"
